@@ -1,0 +1,87 @@
+// ERD db_absensi_karyawan — render: dot -Tpng erd.dot -o erd.png
+digraph ERD {
+  graph [rankdir=LR, fontname="Helvetica", bgcolor="white", pad=0.4, nodesep=0.6, ranksep=1.1, label="ERD — db_absensi_karyawan", labelloc=t, fontsize=20];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=10, color="#5b6b7b", arrowsize=0.8];
+
+  departments [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#9fb3c3">
+    <tr><td bgcolor="#102A3A" colspan="2"><font color="white"><b>departments</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INT UNSIGNED</td></tr>
+    <tr><td align="left">UQ</td><td align="left">code VARCHAR(10)</td></tr>
+    <tr><td></td><td align="left">name VARCHAR(100)</td></tr>
+    <tr><td></td><td align="left">description VARCHAR(255)</td></tr>
+    <tr><td></td><td align="left">created_at / updated_at</td></tr>
+  </table>>];
+
+  positions [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#9fb3c3">
+    <tr><td bgcolor="#102A3A" colspan="2"><font color="white"><b>positions</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INT UNSIGNED</td></tr>
+    <tr><td align="left">UQ</td><td align="left">name VARCHAR(100)</td></tr>
+    <tr><td></td><td align="left">level TINYINT</td></tr>
+    <tr><td></td><td align="left">description VARCHAR(255)</td></tr>
+    <tr><td></td><td align="left">created_at / updated_at</td></tr>
+  </table>>];
+
+  work_schedules [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#9fb3c3">
+    <tr><td bgcolor="#102A3A" colspan="2"><font color="white"><b>work_schedules</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INT UNSIGNED</td></tr>
+    <tr><td></td><td align="left">name VARCHAR(50)</td></tr>
+    <tr><td></td><td align="left">start_time TIME (08:00)</td></tr>
+    <tr><td></td><td align="left">end_time TIME (17:00)</td></tr>
+    <tr><td></td><td align="left">late_tolerance SMALLINT (15)</td></tr>
+    <tr><td></td><td align="left">work_days VARCHAR(20)</td></tr>
+    <tr><td></td><td align="left">created_at / updated_at</td></tr>
+  </table>>];
+
+  employees [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#9fb3c3">
+    <tr><td bgcolor="#0E7C66" colspan="2"><font color="white"><b>employees</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INT UNSIGNED</td></tr>
+    <tr><td align="left">UQ</td><td align="left">nik VARCHAR(20)</td></tr>
+    <tr><td></td><td align="left">name VARCHAR(100)</td></tr>
+    <tr><td></td><td align="left">gender ENUM(L,P)</td></tr>
+    <tr><td align="left">UQ</td><td align="left">email VARCHAR(100)</td></tr>
+    <tr><td></td><td align="left">phone, address</td></tr>
+    <tr><td align="left" port="d"><b>FK</b></td><td align="left">department_id</td></tr>
+    <tr><td align="left" port="p"><b>FK</b></td><td align="left">position_id</td></tr>
+    <tr><td align="left" port="s"><b>FK</b></td><td align="left">schedule_id</td></tr>
+    <tr><td></td><td align="left">join_date DATE</td></tr>
+    <tr><td></td><td align="left">status ENUM(Aktif,Nonaktif)</td></tr>
+    <tr><td></td><td align="left">created_at / updated_at</td></tr>
+  </table>>];
+
+  users [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#9fb3c3">
+    <tr><td bgcolor="#102A3A" colspan="2"><font color="white"><b>users</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INT UNSIGNED</td></tr>
+    <tr><td align="left"><b>FK</b>,UQ</td><td align="left">employee_id (NULL utk admin)</td></tr>
+    <tr><td align="left">UQ</td><td align="left">username VARCHAR(50)</td></tr>
+    <tr><td></td><td align="left">password VARCHAR(255) bcrypt</td></tr>
+    <tr><td></td><td align="left">role ENUM(admin,kepala,karyawan)</td></tr>
+    <tr><td></td><td align="left">full_name, last_login</td></tr>
+    <tr><td></td><td align="left">created_at</td></tr>
+  </table>>];
+
+  attendance [label=<
+  <table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#9fb3c3">
+    <tr><td bgcolor="#102A3A" colspan="2"><font color="white"><b>attendance</b></font></td></tr>
+    <tr><td align="left"><b>PK</b></td><td align="left">id INT UNSIGNED</td></tr>
+    <tr><td align="left"><b>FK</b></td><td align="left">employee_id</td></tr>
+    <tr><td></td><td align="left">date DATE</td></tr>
+    <tr><td></td><td align="left">check_in / check_out TIME</td></tr>
+    <tr><td></td><td align="left">status ENUM(Hadir,Terlambat,</td></tr>
+    <tr><td></td><td align="left">       Izin,Sakit,Alpha)</td></tr>
+    <tr><td></td><td align="left">late_minutes SMALLINT</td></tr>
+    <tr><td></td><td align="left">note VARCHAR(255)</td></tr>
+    <tr><td align="left">UQ</td><td align="left">(employee_id, date)</td></tr>
+  </table>>];
+
+  departments -> employees:d [label="1 : N", dir=both, arrowtail=tee, arrowhead=crow];
+  positions -> employees:p [label="1 : N", dir=both, arrowtail=tee, arrowhead=crow];
+  work_schedules -> employees:s [label="1 : N", dir=both, arrowtail=tee, arrowhead=crow];
+  employees -> users [label="1 : 0..1", dir=both, arrowtail=tee, arrowhead=teeodot];
+  employees -> attendance [label="1 : N", dir=both, arrowtail=tee, arrowhead=crow];
+}
